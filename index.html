@@ -1,0 +1,878 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Grooming · Caso de Uso · Legislación UNIR</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:ital,wght@0,400;0,600;0,700;1,400&display=swap');
+
+  :root {
+    --bg: #0a0e1a;
+    --surface: #111827;
+    --surface2: #1a2234;
+    --border: #253047;
+    --accent: #3b82f6;
+    --accent-dim: #1d4ed8;
+    --warn: #f59e0b;
+    --danger: #ef4444;
+    --success: #10b981;
+    --text: #e2e8f0;
+    --text-dim: #64748b;
+    --mono: 'IBM Plex Mono', monospace;
+    --sans: 'IBM Plex Sans', sans-serif;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--sans);
+    font-size: 17px;
+    line-height: 1.6;
+    min-height: 100vh;
+  }
+
+  /* ─── Header ─────────────────────────────────── */
+  header {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 16px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    position: sticky;
+    top: 0;
+    z-index: 100;
+  }
+  .law-badge {
+    font-family: var(--mono);
+    font-size: 11px;
+    background: var(--accent-dim);
+    color: #93c5fd;
+    padding: 3px 8px;
+    border-radius: 4px;
+    letter-spacing: .05em;
+    flex-shrink: 0;
+  }
+  header h1 {
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  header p {
+    font-size: 12px;
+    color: var(--text-dim);
+    margin-left: auto;
+    white-space: nowrap;
+  }
+
+  /* ─── XP Bar ──────────────────────────────────── */
+  .xp-row {
+    background: var(--surface);
+    border-bottom: 1px solid var(--border);
+    padding: 8px 20px;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 13px;
+    color: var(--text-dim);
+  }
+  .xp-bar-wrap {
+    flex: 1;
+    background: var(--border);
+    height: 6px;
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .xp-bar-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent), #8b5cf6);
+    border-radius: 3px;
+    transition: width .6s ease;
+  }
+  .xp-label { font-family: var(--mono); font-size: 12px; color: var(--accent); }
+
+  /* ─── Tabs ────────────────────────────────────── */
+  .tabs {
+    display: flex;
+    border-bottom: 1px solid var(--border);
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    padding: 12px 18px;
+    font-size: 13px;
+    font-weight: 600;
+    color: var(--text-dim);
+    cursor: pointer;
+    white-space: nowrap;
+    border-bottom: 2px solid transparent;
+    transition: all .2s;
+  }
+  .tab.active {
+    color: var(--accent);
+    border-bottom-color: var(--accent);
+  }
+  .tab-icon { margin-right: 6px; }
+
+  /* ─── Sections ────────────────────────────────── */
+  .section { display: none; padding: 20px; max-width: 700px; margin: 0 auto; }
+  .section.active { display: block; }
+
+  /* ─── Cards ───────────────────────────────────── */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 16px;
+  }
+  .card-title {
+    font-family: var(--mono);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--accent);
+    margin-bottom: 10px;
+  }
+
+  /* ─── Fase Timeline ───────────────────────────── */
+  .timeline { position: relative; padding-left: 28px; }
+  .timeline::before {
+    content: '';
+    position: absolute;
+    left: 10px; top: 0; bottom: 0;
+    width: 2px;
+    background: var(--border);
+  }
+  .fase {
+    position: relative;
+    margin-bottom: 18px;
+    cursor: pointer;
+  }
+  .fase::before {
+    content: attr(data-num);
+    position: absolute;
+    left: -28px;
+    top: 2px;
+    width: 20px;
+    height: 20px;
+    border-radius: 50%;
+    background: var(--surface2);
+    border: 2px solid var(--border);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: var(--mono);
+    font-size: 10px;
+    color: var(--text-dim);
+    transition: all .3s;
+  }
+  .fase.revealed::before {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: white;
+  }
+  .fase-header {
+    font-weight: 700;
+    font-size: 15px;
+    color: var(--text);
+  }
+  .fase-body {
+    display: none;
+    margin-top: 8px;
+    font-size: 14px;
+    color: var(--text-dim);
+    background: var(--surface2);
+    border-radius: 8px;
+    padding: 12px;
+    border-left: 3px solid var(--accent);
+  }
+  .fase.revealed .fase-body { display: block; }
+
+  /* ─── Legal Pills ─────────────────────────────── */
+  .pill {
+    display: inline-block;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 4px 10px;
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--warn);
+    margin: 3px 3px 3px 0;
+  }
+
+  /* ─── Quiz ────────────────────────────────────── */
+  .quiz-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 10px;
+    padding: 20px;
+    margin-bottom: 20px;
+  }
+  .quiz-q {
+    font-size: 16px;
+    font-weight: 600;
+    margin-bottom: 16px;
+    line-height: 1.5;
+  }
+  .quiz-q .q-num {
+    font-family: var(--mono);
+    color: var(--accent);
+    font-size: 12px;
+    display: block;
+    margin-bottom: 6px;
+  }
+  .options { display: flex; flex-direction: column; gap: 10px; }
+  .option {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 12px 16px;
+    font-size: 15px;
+    cursor: pointer;
+    transition: all .2s;
+    text-align: left;
+    color: var(--text);
+  }
+  .option:hover { border-color: var(--accent); }
+  .option.correct { background: #064e3b; border-color: var(--success); color: #6ee7b7; }
+  .option.wrong { background: #450a0a; border-color: var(--danger); color: #fca5a5; }
+  .option.show-correct { background: #064e3b; border-color: var(--success); color: #6ee7b7; }
+  .option.disabled { cursor: default; pointer-events: none; }
+  .feedback {
+    display: none;
+    margin-top: 12px;
+    padding: 12px;
+    border-radius: 8px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .feedback.visible { display: block; }
+  .feedback.ok { background: #064e3b22; border: 1px solid var(--success); color: #a7f3d0; }
+  .feedback.ko { background: #450a0a22; border: 1px solid var(--danger); color: #fca5a5; }
+
+  /* ─── Flashcards ──────────────────────────────── */
+  .flip-card {
+    perspective: 1000px;
+    height: 180px;
+    cursor: pointer;
+    margin-bottom: 16px;
+  }
+  .flip-inner {
+    position: relative;
+    width: 100%;
+    height: 100%;
+    transform-style: preserve-3d;
+    transition: transform .5s;
+  }
+  .flip-card.flipped .flip-inner { transform: rotateY(180deg); }
+  .flip-front, .flip-back {
+    position: absolute;
+    inset: 0;
+    backface-visibility: hidden;
+    -webkit-backface-visibility: hidden;
+    border-radius: 10px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+    text-align: center;
+    border: 1px solid var(--border);
+  }
+  .flip-front {
+    background: var(--surface);
+  }
+  .flip-back {
+    background: var(--surface2);
+    transform: rotateY(180deg);
+    border-color: var(--accent);
+  }
+  .flip-label {
+    font-family: var(--mono);
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    color: var(--text-dim);
+    margin-bottom: 10px;
+  }
+  .flip-front .flip-label { color: var(--warn); }
+  .flip-back .flip-label { color: var(--accent); }
+  .flip-text { font-size: 15px; font-weight: 600; line-height: 1.4; }
+  .flip-back .flip-text { font-size: 14px; font-weight: 400; color: #93c5fd; }
+  .fc-nav { display: flex; gap: 10px; justify-content: center; margin-bottom: 20px; }
+  .btn {
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 10px 20px;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+    cursor: pointer;
+    transition: all .2s;
+    font-family: var(--sans);
+    min-height: 44px;
+  }
+  .btn:hover { border-color: var(--accent); color: var(--accent); }
+  .btn.primary { background: var(--accent); border-color: var(--accent); color: white; }
+  .btn.primary:hover { background: var(--accent-dim); }
+  .fc-counter { text-align: center; font-family: var(--mono); font-size: 13px; color: var(--text-dim); margin-bottom: 12px; }
+
+  /* ─── Caso Práctico ───────────────────────────── */
+  .scenario-box {
+    background: #0f172a;
+    border: 1px solid var(--warn);
+    border-radius: 10px;
+    padding: 18px;
+    margin-bottom: 20px;
+    font-size: 14px;
+    color: #fde68a;
+    line-height: 1.7;
+  }
+  .scenario-box strong { color: var(--warn); }
+  .step-list { list-style: none; counter-reset: steps; }
+  .step-list li {
+    counter-increment: steps;
+    display: flex;
+    gap: 12px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--border);
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .step-list li:last-child { border-bottom: none; }
+  .step-list li::before {
+    content: counter(steps);
+    font-family: var(--mono);
+    font-size: 12px;
+    min-width: 24px;
+    height: 24px;
+    background: var(--accent-dim);
+    color: #93c5fd;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+    margin-top: 2px;
+  }
+
+  /* ─── Score ───────────────────────────────────── */
+  .score-display {
+    text-align: center;
+    padding: 30px;
+    background: var(--surface);
+    border-radius: 12px;
+    border: 1px solid var(--border);
+    margin-top: 20px;
+  }
+  .score-num { font-size: 56px; font-family: var(--mono); color: var(--accent); font-weight: 600; }
+  .score-label { color: var(--text-dim); font-size: 14px; margin-top: 4px; }
+
+  /* ─── Highlight ───────────────────────────────── */
+  .highlight { color: var(--warn); font-weight: 700; }
+  .art-ref {
+    font-family: var(--mono);
+    font-size: 12px;
+    color: var(--success);
+    background: #052e1622;
+    padding: 2px 6px;
+    border-radius: 4px;
+    border: 1px solid #10b98133;
+  }
+
+  .hint {
+    font-size: 12px;
+    color: var(--text-dim);
+    text-align: center;
+    margin-top: -10px;
+    margin-bottom: 14px;
+  }
+
+  @media (max-width: 480px) {
+    .section { padding: 14px; }
+    header h1 { font-size: 13px; }
+    header p { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="law-badge">UNIR · T6</div>
+  <div>
+    <h1>Delincuencia Informática · Grooming</h1>
+  </div>
+  <p>Legislación, Regulación y Cumplimiento</p>
+</header>
+
+<div class="xp-row">
+  <span>XP</span>
+  <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBar" style="width:0%"></div></div>
+  <span class="xp-label" id="xpLabel">0 / 300</span>
+</div>
+
+<div class="tabs">
+  <div class="tab active" onclick="showTab('fases')"><span class="tab-icon">🔍</span>Fases</div>
+  <div class="tab" onclick="showTab('legal')"><span class="tab-icon">⚖️</span>Marco Legal</div>
+  <div class="tab" onclick="showTab('accion')"><span class="tab-icon">🛡️</span>Plan de Acción</div>
+  <div class="tab" onclick="showTab('flashcards')"><span class="tab-icon">🃏</span>Flashcards</div>
+  <div class="tab" onclick="showTab('quiz')"><span class="tab-icon">🎯</span>Quiz</div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB: FASES DEL GROOMING                        -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section active" id="tab-fases">
+  <div class="card">
+    <div class="card-title">¿Qué es el Grooming?</div>
+    <p style="font-size:14px;color:var(--text-dim);line-height:1.7">
+      El <strong style="color:var(--text)">Grooming</strong> (Art. 183 bis CP) es el contacto con un menor de 16 años a través de TIC
+      con el fin de <span class="highlight">proponerle un encuentro para atentar contra su libertad sexual</span>,
+      acompañado de actos materiales de acercamiento. Es un delito contra la libertad e indemnidad sexuales.
+      <br><br>
+      Toca cada fase para ver cómo evoluciona el delito 👇
+    </p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Modus Operandi — Fases del Delito</div>
+    <div class="timeline">
+
+      <div class="fase" data-num="1" onclick="revealFase(this)">
+        <div class="fase-header">🎭 Fase 1 · Contacto</div>
+        <div class="fase-body">
+          El adulto localiza al menor en internet (redes sociales, videojuegos, foros).
+          Actúa de forma <strong>incógnita</strong>: utiliza pseudónimos, oculta su identidad real o se hace pasar por otro menor para no levantar sospechas.
+        </div>
+      </div>
+
+      <div class="fase" data-num="2" onclick="revealFase(this)">
+        <div class="fase-header">🤝 Fase 2 · Relación de Confianza</div>
+        <div class="fase-body">
+          El agresor entabla conversaciones diarias y se gana la confianza del menor de forma sutil.
+          Puede introducir <strong>malware</strong> o herramientas de control remoto para espiar el dispositivo de la víctima.
+        </div>
+      </div>
+
+      <div class="fase" data-num="3" onclick="revealFase(this)">
+        <div class="fase-header">📸 Fase 3 · Intercambio / Sexualización</div>
+        <div class="fase-body">
+          Con la confianza ganada, el autor introduce gradualmente temáticas sexuales y persuade al menor
+          para que envíe fotos o vídeos de carácter íntimo.
+        </div>
+      </div>
+
+      <div class="fase" data-num="4" onclick="revealFase(this)">
+        <div class="fase-header">⚠️ Fase 4 · Acoso y Chantaje</div>
+        <div class="fase-body">
+          Con el material obtenido, el delincuente cambia de actitud. Usa <strong>amenazas de difusión</strong>
+          (enviar las fotos a amigos, familiares, colegio) para exigir más contenido explícito
+          o un encuentro físico. Las penas se imponen en su <strong>mitad superior</strong>
+          si hay coacción, intimidación o engaño.
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Características del ciberdelincuente en este caso</div>
+    <div style="display:flex;flex-wrap:wrap;gap:8px">
+      <div class="pill">🎭 Incógnito</div>
+      <div class="pill">🌐 Global</div>
+      <div class="pill">🎯 Objetivo específico</div>
+      <div class="pill">💡 Innovador</div>
+      <div class="pill">🔧 Alto conocimiento técnico</div>
+      <div class="pill">👤 Víctimas: menores</div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB: MARCO LEGAL                               -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section" id="tab-legal">
+
+  <div class="card">
+    <div class="card-title">Tipificación Penal — Clave de examen</div>
+    <table style="width:100%;border-collapse:collapse;font-size:14px">
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 0;color:var(--text-dim);width:40%">Delito</td>
+        <td style="padding:10px 0;font-weight:600">Grooming / Embaucamiento de menores</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 0;color:var(--text-dim)">Bien jurídico</td>
+        <td style="padding:10px 0">Libertad e indemnidad sexuales</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 0;color:var(--text-dim)">Artículo clave</td>
+        <td style="padding:10px 0"><span class="art-ref">Art. 183 bis CP</span></td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 0;color:var(--text-dim)">Edad del menor</td>
+        <td style="padding:10px 0"><span class="highlight">Menor de 16 años</span></td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 0;color:var(--text-dim)">Medio comisivo</td>
+        <td style="padding:10px 0">Internet, teléfono u otras TIC</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 0;color:var(--text-dim)">Conducta 183 bis.1</td>
+        <td style="padding:10px 0">Contacto + propuesta de encuentro + actos materiales de acercamiento</td>
+      </tr>
+      <tr style="border-bottom:1px solid var(--border)">
+        <td style="padding:10px 0;color:var(--text-dim)">Conducta 183 bis.2</td>
+        <td style="padding:10px 0">Contacto dirigido a embaucarle para obtener material pornográfico</td>
+      </tr>
+      <tr>
+        <td style="padding:10px 0;color:var(--text-dim)">Agravante</td>
+        <td style="padding:10px 0">Pena en <strong>mitad superior</strong> si hay coacción, intimidación o engaño</td>
+      </tr>
+    </table>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Normativa de referencia — Menciónalas en el examen</div>
+    <div style="font-size:14px;line-height:2">
+      <div><span class="art-ref">Art. 183 bis CP</span> — Grooming (tipo básico y agravado)</div>
+      <div><span class="art-ref">Art. 189 CP</span> — Pornografía infantil</div>
+      <div><span class="art-ref">Directiva 2011/92/UE</span> — Lucha contra abuso sexual a menores</div>
+      <div><span class="art-ref">ISO/IEC 27037</span> — Identificación y preservación de evidencia digital</div>
+      <div><span class="art-ref">Instrucción 2/2011</span> — Fiscal de Sala de Criminalidad Informática</div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Órganos competentes</div>
+    <div style="font-size:14px;color:var(--text-dim);line-height:1.8">
+      <div style="margin-bottom:10px">
+        <strong style="color:var(--text)">🟦 Guardia Civil — GDT</strong><br>
+        Grupo de Delitos Telemáticos (Unidad Central Operativa). Creado para investigar delitos cometidos a través de TIC. A nivel provincial: <strong>EDITE</strong> (Equipos de Investigación Tecnológica).
+      </div>
+      <div style="margin-bottom:10px">
+        <strong style="color:var(--text)">🟦 Policía Nacional — UCC</strong><br>
+        Unidad Central de Cibercrimen. Se compone de: Brigada Central de Seguridad Informática (BCIT), Brigada Central de Investigación Tecnológica, Brigada Central de Fraude Informático.
+      </div>
+      <div>
+        <strong style="color:var(--text)">🟦 Fiscalía Especial contra la Criminalidad Informática</strong><br>
+        Coordina la acusación penal y la protección del menor. Competente cuando las TIC son factor determinante o generan complejidad técnica (Instrucción 2/2011).
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB: PLAN DE ACCIÓN                            -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section" id="tab-accion">
+
+  <div class="scenario-box">
+    <strong>📋 CASO PRÁCTICO:</strong><br>
+    Un menor de 14 años recibe mensajes de un desconocido en una red social que, ganándose su confianza,
+    consigue que le envíe fotos íntimas. Posteriormente le amenaza con difundirlas si no accede a sus demandas.
+    Los padres descubren la situación. ¿Qué deben hacer?
+  </div>
+
+  <div class="card">
+    <div class="card-title">A — Salvaguarda de Evidencia Digital <span class="art-ref" style="float:right">ISO/IEC 27037</span></div>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px">
+      Las pruebas informáticas son <strong style="color:var(--warn)">volátiles y manipulables</strong> — actuar rápido es esencial.
+    </p>
+    <ol class="step-list">
+      <li><strong>Identificación y recopilación forense:</strong> conservar mensajes, correos, imágenes, perfiles de usuario y registros de actividad.</li>
+      <li><strong>Integridad y autenticidad:</strong> capturas de pantalla completas o volcados de los chats en soportes digitales que garanticen que no han sido alterados.</li>
+      <li><strong>Cadena de custodia:</strong> registrar fecha, hora, marca del dispositivo y quién ha manipulado los datos. Indispensable para que la prueba sea admisible en un tribunal.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="card-title">B — Interposición de Denuncia</div>
+    <p style="font-size:13px;color:var(--text-dim);margin-bottom:12px">
+      Es un <span class="highlight">delito público</span>: existe obligación legal de ponerlo en conocimiento de las autoridades.
+      La denuncia debe ser <strong>presencial</strong> (se requiere identificación fehaciente).
+    </p>
+    <p style="font-size:14px;margin-bottom:10px"><strong>¿Dónde acudir?</strong></p>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px">
+      <div class="pill">🏛️ Juzgado de Instrucción</div>
+      <div class="pill">⚖️ Fiscalía</div>
+      <div class="pill">🛡️ GDT (Guardia Civil)</div>
+      <div class="pill">🚔 UCC (Policía Nacional)</div>
+    </div>
+    <p style="font-size:14px;margin-bottom:8px"><strong>Contenido mínimo de la denuncia:</strong></p>
+    <ol class="step-list">
+      <li>Datos de identificación del denunciante (padres o tutores del menor).</li>
+      <li>Datos conocidos del agresor: nombre, cuentas, nicknames, teléfono, correo.</li>
+      <li>Relato detallado y cronológico de los hechos y las coacciones sufridas.</li>
+      <li>Aporte de toda la evidencia digital previamente salvaguardada.</li>
+    </ol>
+  </div>
+
+  <div class="card">
+    <div class="card-title">C — Coordinación Adicional</div>
+    <ol class="step-list">
+      <li><strong>Aviso a plataformas:</strong> reportar el perfil del agresor al proveedor de la red social para proceder a su bloqueo preventivo.</li>
+      <li><strong>Fiscalía Especial:</strong> se dará traslado a la Fiscalía contra la Criminalidad Informática para coordinación de la acusación penal y protección del menor en el proceso.</li>
+    </ol>
+  </div>
+
+  <div class="card" style="background:#052e16;border-color:#10b981">
+    <div class="card-title" style="color:var(--success)">💡 Tip para el examen</div>
+    <p style="font-size:14px;color:#a7f3d0;line-height:1.7">
+      Usa siempre la terminología técnico-legal:
+      <strong>Art. 183 bis CP · ISO/IEC 27037 · Cadena de Custodia · Evidencia Digital ·
+      GDT · UCC · BCIT · Fiscalía Especial contra la Criminalidad Informática</strong>.
+      Los docentes valoran el uso riguroso de estas referencias.
+    </p>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB: FLASHCARDS                                -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section" id="tab-flashcards">
+  <div class="fc-counter" id="fcCounter">Tarjeta 1 / 10</div>
+  <p class="hint">Toca la tarjeta para ver la respuesta</p>
+
+  <div class="flip-card" id="flipCard" onclick="flipCard()">
+    <div class="flip-inner" id="flipInner">
+      <div class="flip-front">
+        <div class="flip-label">Pregunta</div>
+        <div class="flip-text" id="flipQ">...</div>
+      </div>
+      <div class="flip-back">
+        <div class="flip-label">Respuesta</div>
+        <div class="flip-text" id="flipA">...</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="fc-nav">
+    <button class="btn" onclick="prevCard()">◀ Anterior</button>
+    <button class="btn" onclick="nextCard()">Siguiente ▶</button>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════════════════════ -->
+<!-- TAB: QUIZ                                      -->
+<!-- ═══════════════════════════════════════════════ -->
+<div class="section" id="tab-quiz">
+  <div id="quizContainer"></div>
+  <div id="quizScore" class="score-display" style="display:none">
+    <div class="score-num" id="scoreNum">0/6</div>
+    <div class="score-label">respuestas correctas</div>
+    <br>
+    <button class="btn primary" onclick="resetQuiz()">🔄 Repetir quiz</button>
+  </div>
+</div>
+
+<script>
+// ─── XP System ────────────────────────────────────
+let xp = 0;
+const maxXP = 300;
+function addXP(amount) {
+  xp = Math.min(xp + amount, maxXP);
+  document.getElementById('xpBar').style.width = (xp/maxXP*100) + '%';
+  document.getElementById('xpLabel').textContent = xp + ' / ' + maxXP;
+}
+
+// ─── Tabs ─────────────────────────────────────────
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.currentTarget.classList.add('active');
+}
+
+// ─── Fases ────────────────────────────────────────
+function revealFase(el) {
+  const wasRevealed = el.classList.contains('revealed');
+  el.classList.toggle('revealed');
+  if (!wasRevealed) addXP(10);
+}
+
+// ─── Flashcards ───────────────────────────────────
+const cards = [
+  { q: "¿Qué artículo del Código Penal tipifica el Grooming?", a: "Art. 183 bis CP — tipifica el contacto con menor de 16 años a través de TIC para proponer un encuentro de carácter sexual." },
+  { q: "¿Cuál es la edad límite del menor en el delito de Grooming en España?", a: "Menor de 16 años (edad del consentimiento sexual en España)." },
+  { q: "¿Cuál es el bien jurídico protegido en el delito de Grooming?", a: "La libertad e indemnidad sexuales del menor." },
+  { q: "¿Cuándo se aplica la agravante en el delito de Grooming?", a: "Las penas se imponen en su mitad superior cuando el acercamiento se logra mediante coacción, intimidación o engaño." },
+  { q: "¿Qué unidad de la Guardia Civil investiga el Grooming?", a: "El Grupo de Delitos Telemáticos (GDT). A nivel provincial: Equipos de Investigación Tecnológica (EDITE)." },
+  { q: "¿Qué unidad de la Policía Nacional investiga el cibercrimen?", a: "La Unidad Central de Cibercrimen (UCC), compuesta por la BCIT (Brigada Central de Investigación Tecnológica) y otras brigadas." },
+  { q: "¿Qué norma ISO regula la preservación de evidencia digital?", a: "ISO/IEC 27037 — establece pautas para identificación, recopilación y preservación de evidencia digital." },
+  { q: "¿Qué es la Cadena de Custodia en el ámbito forense?", a: "El registro detallado de fecha, hora, dispositivo y quién ha manipulado la evidencia, para garantizar su admisibilidad en el tribunal." },
+  { q: "¿Qué instrucción regula las competencias de la Fiscalía de Criminalidad Informática?", a: "Instrucción 2/2011 — establece que será competente cuando las TIC sean un factor determinante o generen complejidad técnica." },
+  { q: "¿Qué directiva europea aborda la lucha contra los abusos sexuales a menores por medios tecnológicos?", a: "Directiva 2011/92/UE — establece normas mínimas sobre definición de infracciones penales y sanciones por abuso y explotación sexual de menores." },
+];
+
+let currentCard = 0;
+let cardFlipped = false;
+const seenCards = new Set();
+
+function renderCard() {
+  const c = cards[currentCard];
+  document.getElementById('flipQ').textContent = c.q;
+  document.getElementById('flipA').textContent = c.a;
+  document.getElementById('fcCounter').textContent = `Tarjeta ${currentCard+1} / ${cards.length}`;
+  document.getElementById('flipCard').classList.remove('flipped');
+  cardFlipped = false;
+}
+
+function flipCard() {
+  cardFlipped = !cardFlipped;
+  document.getElementById('flipCard').classList.toggle('flipped', cardFlipped);
+  if (cardFlipped && !seenCards.has(currentCard)) {
+    seenCards.add(currentCard);
+    addXP(5);
+  }
+}
+
+function nextCard() {
+  currentCard = (currentCard + 1) % cards.length;
+  renderCard();
+}
+
+function prevCard() {
+  currentCard = (currentCard - 1 + cards.length) % cards.length;
+  renderCard();
+}
+
+renderCard();
+
+// ─── Quiz ─────────────────────────────────────────
+const questions = [
+  {
+    q: "¿Cuál es el artículo del Código Penal que tipifica el Grooming en España?",
+    opts: ["Art. 183 bis CP", "Art. 189 CP", "Art. 197.3 CP", "Art. 264 CP"],
+    correct: 0,
+    feedback: "El Art. 183 bis CP tipifica el contacto con menor de 16 años a través de TIC con finalidad sexual. El Art. 189 es sobre pornografía infantil."
+  },
+  {
+    q: "El grooming afecta a menores de:",
+    opts: ["14 años", "16 años", "18 años", "Depende de la comunidad autónoma"],
+    correct: 1,
+    feedback: "El Código Penal español establece los 16 años como edad de consentimiento sexual. El Grooming afecta a menores de 16 años."
+  },
+  {
+    q: "¿En qué fase del Grooming el delincuente pide material íntimo al menor?",
+    opts: ["Fase de Contacto", "Fase de Relación de Confianza", "Fase de Intercambio / Sexualización", "Fase de Acoso y Chantaje"],
+    correct: 2,
+    feedback: "En la Fase de Intercambio/Sexualización, el agresor, ya con la confianza ganada, introduce temáticas sexuales y solicita fotos o vídeos íntimos."
+  },
+  {
+    q: "¿Qué norma internacional regula la identificación y preservación de evidencia digital?",
+    opts: ["ISO/IEC 27001", "ISO/IEC 27037", "ISO/IEC 31000", "ISO 9001"],
+    correct: 1,
+    feedback: "ISO/IEC 27037 establece las directrices para identificación, recopilación, adquisición y preservación de evidencia digital. Es la referencia forense clave."
+  },
+  {
+    q: "¿La denuncia por Grooming puede presentarse exclusivamente de forma telemática?",
+    opts: ["Sí, basta con firma electrónica", "No, debe ser presencial para acreditar identidad fehacientemente", "Sí, cualquier ciudadano puede hacerlo online", "Sí, a través del portal del Ministerio del Interior"],
+    correct: 1,
+    feedback: "Al tratarse de un delito grave que afecta a menores, la ley exige personación presencial del denunciante o representante legal para acreditar la identidad de forma fehaciente."
+  },
+  {
+    q: "¿Cuándo se impone la pena de Grooming en su mitad superior?",
+    opts: ["Siempre que la víctima sea menor de 12 años", "Cuando el acercamiento se logra con coacción, intimidación o engaño", "Cuando el delito se comete desde el extranjero", "Cuando hay reincidencia del delincuente"],
+    correct: 1,
+    feedback: "El Art. 183 bis CP establece que las penas se impondrán en su mitad superior cuando el acercamiento u obtención de imágenes se logre mediante coacción, intimidación o engaño."
+  }
+];
+
+let shuffledQ = [];
+let quizAnswers = [];
+let quizScore = 0;
+let answeredCount = 0;
+
+function shuffleArray(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function buildQuiz() {
+  shuffledQ = shuffleArray(questions);
+  quizAnswers = new Array(shuffledQ.length).fill(null);
+  quizScore = 0;
+  answeredCount = 0;
+  const container = document.getElementById('quizContainer');
+  document.getElementById('quizScore').style.display = 'none';
+  container.innerHTML = '';
+
+  shuffledQ.forEach((q, qi) => {
+    // Shuffle options keeping track of correct index
+    const indices = shuffleArray([0,1,2,3]);
+    const newCorrect = indices.indexOf(q.correct);
+    const shuffledOpts = indices.map(i => q.opts[i]);
+
+    const card = document.createElement('div');
+    card.className = 'quiz-card';
+    card.innerHTML = `
+      <div class="quiz-q">
+        <span class="q-num">Pregunta ${qi+1} / ${shuffledQ.length}</span>
+        ${q.q}
+      </div>
+      <div class="options" id="opts-${qi}">
+        ${shuffledOpts.map((o,oi) => `
+          <button class="option" onclick="answerQ(${qi},${oi},${newCorrect})">
+            <span style="font-family:var(--mono);font-size:12px;color:var(--text-dim);margin-right:8px">${['A','B','C','D'][oi]}.</span> ${o}
+          </button>
+        `).join('')}
+      </div>
+      <div class="feedback" id="fb-${qi}">${q.feedback}</div>
+    `;
+    container.appendChild(card);
+  });
+}
+
+function answerQ(qi, chosen, correct) {
+  if (quizAnswers[qi] !== null) return;
+  quizAnswers[qi] = chosen;
+  answeredCount++;
+
+  const opts = document.querySelectorAll(`#opts-${qi} .option`);
+  opts.forEach((o, i) => {
+    o.classList.add('disabled');
+    if (i === correct) o.classList.add('show-correct');
+  });
+
+  const fb = document.getElementById(`fb-${qi}`);
+  if (chosen === correct) {
+    opts[chosen].classList.add('correct');
+    fb.classList.add('visible','ok');
+    fb.innerHTML = '✅ ' + shuffledQ[qi].feedback;
+    quizScore++;
+    addXP(20);
+  } else {
+    opts[chosen].classList.add('wrong');
+    fb.classList.add('visible','ko');
+    fb.innerHTML = '❌ ' + shuffledQ[qi].feedback;
+    addXP(5);
+  }
+
+  if (answeredCount === shuffledQ.length) {
+    setTimeout(() => {
+      document.getElementById('scoreNum').textContent = quizScore + '/' + shuffledQ.length;
+      document.getElementById('quizScore').style.display = 'block';
+    }, 800);
+  }
+}
+
+function resetQuiz() {
+  buildQuiz();
+  window.scrollTo(0, 0);
+}
+
+buildQuiz();
+</script>
+</body>
+</html>
