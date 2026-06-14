@@ -150,13 +150,14 @@
   .score-msg { font-size:15px; margin-top:12px; font-weight:600; }
 
   /* ─── Flashcards ──────────────────────────────── */
-  .flip-card { perspective:1000px; height:190px; cursor:pointer; margin-bottom:14px; }
-  .flip-inner { position:relative; width:100%; height:100%; transform-style:preserve-3d; transition:transform .45s; }
+  .flip-card { perspective:1000px; min-height:210px; height:auto; cursor:pointer; margin-bottom:14px; }
+  .flip-inner { position:relative; width:100%; min-height:210px; transform-style:preserve-3d; transition:transform .45s; }
   .flip-card.flipped .flip-inner { transform:rotateY(180deg); }
   .flip-front, .flip-back {
     position:absolute; inset:0; backface-visibility:hidden; -webkit-backface-visibility:hidden;
     border-radius:10px; display:flex; flex-direction:column; align-items:center;
     justify-content:center; padding:20px; text-align:center; border:1px solid var(--border);
+    min-height:210px;
   }
   .flip-front { background:var(--surface); }
   .flip-back  { background:var(--surface2); transform:rotateY(180deg); border-color:var(--accent); }
@@ -170,6 +171,7 @@
   .fc-progress { display:flex; gap:4px; justify-content:center; flex-wrap:wrap; margin-bottom:14px; }
   .fc-dot { width:8px; height:8px; border-radius:50%; background:var(--border); transition:background .3s; }
   .fc-dot.seen { background:var(--accent); }
+  .fc-dot.current { background:var(--warn); transform:scale(1.3); }
 
   /* ─── Buttons ─────────────────────────────────── */
   .btn {
@@ -259,7 +261,7 @@
 <div class="xp-row">
   <span>XP</span>
   <div class="xp-bar-wrap"><div class="xp-bar-fill" id="xpBar" style="width:0%"></div></div>
-  <span class="xp-label" id="xpLabel">0 / 500</span>
+  <span class="xp-label" id="xpLabel">0 / 600</span>
 </div>
 
 <div class="tabs">
@@ -442,14 +444,14 @@
 
 <!-- ═══════════ TAB: FLASHCARDS ═══════════ -->
 <div class="section" id="tab-flashcards">
-  <div class="fc-counter" id="fcCounter">Tarjeta 1 / 15</div>
+  <div class="fc-counter" id="fcCounter">Tarjeta 1 / 43</div>
   <div class="fc-progress" id="fcDots"></div>
   <p class="hint">Toca para voltear · Navega con los botones</p>
 
   <div class="flip-card" id="flipCard" onclick="flipCard()">
     <div class="flip-inner">
       <div class="flip-front">
-        <div class="flip-label">Concepto</div>
+        <div class="flip-label">Pregunta</div>
         <div class="flip-text" id="flipQ">...</div>
       </div>
       <div class="flip-back">
@@ -461,7 +463,15 @@
 
   <div class="fc-nav">
     <button class="btn" onclick="prevCard()">◀ Anterior</button>
+    <button class="btn" onclick="shuffleCards()">🔀 Nueva ronda</button>
     <button class="btn" onclick="nextCard()">Siguiente ▶</button>
+  </div>
+
+  <div id="fcDone" style="display:none;text-align:center;padding:30px;background:var(--surface);border:1px solid var(--success);border-radius:12px;margin-top:4px">
+    <div style="font-size:40px;margin-bottom:10px">🎉</div>
+    <div style="font-size:20px;font-weight:700;color:var(--success);margin-bottom:6px">¡Ronda completada!</div>
+    <div style="font-size:14px;color:var(--text-dim);margin-bottom:20px">Has visto las 43 tarjetas sin repetición.</div>
+    <button class="btn primary" onclick="shuffleCards()">🔀 Nueva ronda aleatoria</button>
   </div>
 </div>
 
@@ -521,7 +531,7 @@
 <script>
 // ── XP ──────────────────────────────────────────
 let xp = 0;
-const maxXP = 500;
+const maxXP = 600;
 function addXP(n) {
   xp = Math.min(xp + n, maxXP);
   document.getElementById('xpBar').style.width = (xp/maxXP*100) + '%';
@@ -545,62 +555,131 @@ function revealFase(el) {
 
 // ── Flashcards ────────────────────────────────────
 const cards = [
-  { q: "¿Qué artículo tipifica el Grooming en el CP español?", a: "Art. 183 bis CP — contacto con menor de 16 años a través de TIC para proponer encuentro sexual." },
-  { q: "¿Cuál es el bien jurídico protegido en el Grooming?", a: "La libertad e indemnidad sexuales del menor." },
-  { q: "¿Cuándo se aplica la agravante del Art. 183 bis CP?", a: "Las penas se imponen en su mitad superior cuando el acercamiento se logra con coacción, intimidación o engaño." },
-  { q: "¿Qué norma ISO rige la preservación de evidencia digital?", a: "ISO/IEC 27037 — directrices para identificación, recopilación, adquisición y preservación de evidencia digital." },
-  { q: "¿Qué es la Cadena de Custodia?", a: "Registro de fecha, hora, dispositivo y persona que manipula la evidencia para garantizar su admisibilidad en tribunal." },
-  { q: "¿Qué unidad policial de la GC investiga el cibercrimen?", a: "GDT (Grupo de Delitos Telemáticos). A nivel provincial: EDITE." },
-  { q: "¿Qué unidad policial del CNP investiga el cibercrimen?", a: "UCC (Unidad Central de Cibercrimen) con la BCIT (Brigada Central de Investigación Tecnológica)." },
-  { q: "¿Qué instrucción regula la Fiscalía de Criminalidad Informática?", a: "Instrucción 2/2011 — competente cuando las TIC son factor determinante o generan complejidad técnica." },
-  { q: "¿Qué directiva europea aborda los abusos sexuales a menores online?", a: "Directiva 2011/92/UE — normas mínimas sobre infracciones penales y sanciones por abuso y explotación sexual de menores." },
-  { q: "¿Cuál es la edad de consentimiento sexual en España (CP)?", a: "16 años. El grooming afecta a menores de 16 años." },
-  { q: "¿Qué es el Convenio de Budapest y cuándo lo ratificó España?", a: "Primer tratado internacional sobre ciberdelincuencia (2001). España lo ratificó en 2010." },
-  { q: "¿Qué es el EC3 de EUROPOL?", a: "Centro Europeo de Ciberdelincuencia, creado en 2013 para reforzar la respuesta policial al cibercrimen en la UE." },
-  { q: "¿Qué cuatro tipos penales clasifica el Convenio de Budapest?", a: "1) Delitos contra confidencialidad/integridad/disponibilidad. 2) Delitos informáticos. 3) Delitos de contenido. 4) Infracciones de propiedad intelectual." },
-  { q: "¿Qué es la 'cifra negra' en ciberdelincuencia?", a: "El volumen de ciberdelitos no registrados porque las víctimas no denuncian o no son conscientes de serlo." },
-  { q: "¿Cuántos indicadores obligatorios tiene el sistema EUROPOL para delincuencia organizada?", a: "4 indicadores obligatorios (colaboración ≥2 personas, búsqueda de poder, permanencia en el tiempo, delitos graves) y mínimo 3 de 7 optativos." },
+  // ── Conceptos generales ──
+  { q: "¿Qué artículo tipifica el Grooming en el CP español?", a: "Art. 183 bis CP — contacto con menor de 16 años a través de TIC para proponer encuentro sexual.", tag:"CP" },
+  { q: "¿Cuál es el bien jurídico protegido en el Grooming?", a: "La libertad e indemnidad sexuales del menor.", tag:"T" },
+  { q: "¿Cuándo se aplica la agravante del Art. 183 bis CP?", a: "Las penas se imponen en su mitad superior cuando el acercamiento se logra con coacción, intimidación o engaño.", tag:"CP" },
+  { q: "¿Qué norma ISO rige la preservación de evidencia digital?", a: "ISO/IEC 27037 — directrices para identificación, recopilación, adquisición y preservación de evidencia digital.", tag:"ISO" },
+  { q: "¿Qué es la Cadena de Custodia?", a: "Registro de fecha, hora, dispositivo y persona que manipula la evidencia para garantizar su admisibilidad en tribunal.", tag:"T" },
+  { q: "¿Qué unidad policial de la GC investiga el cibercrimen?", a: "GDT (Grupo de Delitos Telemáticos). A nivel provincial: EDITE.", tag:"POL" },
+  { q: "¿Qué unidad policial del CNP investiga el cibercrimen?", a: "UCC (Unidad Central de Cibercrimen) con la BCIT (Brigada Central de Investigación Tecnológica).", tag:"POL" },
+  { q: "¿Qué instrucción regula la Fiscalía de Criminalidad Informática?", a: "Instrucción 2/2011 — competente cuando las TIC son factor determinante o generan complejidad técnica.", tag:"LEY" },
+  { q: "¿Qué directiva europea aborda los abusos sexuales a menores online?", a: "Directiva 2011/92/UE — normas mínimas sobre infracciones penales y sanciones por abuso y explotación sexual de menores.", tag:"UE" },
+  { q: "¿Cuál es la edad de consentimiento sexual en España (CP)?", a: "16 años. El grooming afecta a menores de 16 años.", tag:"CP" },
+  { q: "¿Qué es el Convenio de Budapest y cuándo lo ratificó España?", a: "Primer tratado internacional sobre ciberdelincuencia (2001). España lo ratificó en 2010.", tag:"INT" },
+  { q: "¿Qué es el EC3 de EUROPOL?", a: "Centro Europeo de Ciberdelincuencia, creado en 2013 para reforzar la respuesta policial al cibercrimen en la UE.", tag:"INT" },
+  { q: "¿Qué cuatro tipos penales clasifica el Convenio de Budapest?", a: "1) Delitos contra confidencialidad/integridad/disponibilidad. 2) Delitos informáticos. 3) Delitos de contenido. 4) Infracciones de propiedad intelectual.", tag:"INT" },
+  { q: "¿Qué es la 'cifra negra' en ciberdelincuencia?", a: "El volumen de ciberdelitos no registrados porque las víctimas no denuncian o no son conscientes de serlo.", tag:"T" },
+  { q: "¿Cuántos indicadores obligatorios tiene el sistema EUROPOL para delincuencia organizada?", a: "4 indicadores obligatorios (colaboración ≥2 personas, búsqueda de poder, permanencia en el tiempo, delitos graves) y mínimo 3 de 7 optativos.", tag:"INT" },
+
+  // ── DIRECCIÓN: Delito → Artículo ──
+  { q: "Daños, sabotaje informático y ataques de denegación de servicios (DoS)\n→ ¿Qué artículo del CP?", a: "Art. 264 CP (y concordantes)", tag:"CP" },
+  { q: "Acceso sin autorización a datos, programas o sistemas informáticos\n→ ¿Qué artículo del CP?", a: "Art. 197.3 CP", tag:"CP" },
+  { q: "Descubrimiento y revelación de secretos cometido a través de TIC\n→ ¿Qué artículo del CP?", a: "Art. 197 CP", tag:"CP" },
+  { q: "Descubrimiento y revelación de secretos de empresa\n→ ¿Qué artículo del CP?", a: "Art. 278 CP", tag:"CP" },
+  { q: "Delitos contra los servicios de radiodifusión e interactivos\n→ ¿Qué artículo del CP?", a: "Art. 286 CP", tag:"CP" },
+  { q: "Estafa informática (transferencia u operación en perjuicio de otro mediante TIC)\n→ ¿Qué artículo del CP?", a: "Art. 248.2 a), b) y c) CP", tag:"CP" },
+  { q: "Acoso a menores (child grooming) — contacto con menor de 16 años por TIC\n→ ¿Qué artículo del CP?", a: "Art. 183 bis CP", tag:"CP" },
+  { q: "Corrupción de menores o personas discapacitadas / pornografía infantil\n→ ¿Qué artículo del CP?", a: "Art. 189 CP", tag:"CP" },
+  { q: "Delitos contra la propiedad intelectual (cometidos a través de TIC)\n→ ¿Qué artículo del CP?", a: "Art. 270 y siguientes CP", tag:"CP" },
+  { q: "Falsificación documental (mediante TIC como factor determinante)\n→ ¿Qué artículo del CP?", a: "Art. 390 y siguientes CP", tag:"CP" },
+  { q: "Injurias y calumnias contra funcionario público, autoridad o agente (por TIC)\n→ ¿Qué artículo del CP?", a: "Art. 211 y siguientes CP", tag:"CP" },
+  { q: "Amenazas y coacciones cometidas a través de TIC\n→ ¿Qué artículo del CP?", a: "Art. 169 y siguientes CP", tag:"CP" },
+  { q: "Delitos contra la integridad moral (cometidos por TIC)\n→ ¿Qué artículo del CP?", a: "Art. 173.1 CP", tag:"CP" },
+  { q: "Apología o incitación a la discriminación, el odio y la violencia / negación del genocidio (por TIC)\n→ ¿Qué artículo del CP?", a: "Art. 510 y Art. 607.2 CP", tag:"CP" },
+
+  // ── DIRECCIÓN: Artículo → Delito ──
+  { q: "¿Qué delito tipifica el Art. 264 CP?", a: "Daños, sabotaje informático y ataques de denegación de servicios (DoS).", tag:"CP" },
+  { q: "¿Qué delito tipifica el Art. 197.3 CP?", a: "Acceso sin autorización a datos, programas o sistemas informáticos.", tag:"CP" },
+  { q: "¿Qué delito tipifica el Art. 197 CP (sin apartado)?", a: "Descubrimiento y revelación de secretos (puede ser cometido a través de TIC o sobre datos en soportes informáticos).", tag:"CP" },
+  { q: "¿Qué delito tipifica el Art. 278 CP?", a: "Descubrimiento y revelación de secretos de empresa.", tag:"CP" },
+  { q: "¿Qué delito tipifica el Art. 286 CP?", a: "Delitos contra los servicios de radiodifusión e interactivos.", tag:"CP" },
+  { q: "¿Qué delito tipifica el Art. 248.2 CP?", a: "Delitos de estafa informática: transferencia u operación en perjuicio de otro mediante manipulación informática o artificio semejante.", tag:"CP" },
+  { q: "¿Qué delito tipifica el Art. 183 bis CP?", a: "Child Grooming — acoso sexual a menores de 16 años a través de TIC con propuesta de encuentro sexual.", tag:"CP" },
+  { q: "¿Qué delito tipifica el Art. 189 CP?", a: "Corrupción de menores o personas discapacitadas y pornografía infantil.", tag:"CP" },
+  { q: "¿Qué delitos tipifican los Art. 270 y siguientes CP?", a: "Delitos contra la propiedad intelectual (piratería, distribución ilícita de obras, etc.).", tag:"CP" },
+  { q: "¿Qué delitos tipifican los Art. 390 y siguientes CP?", a: "Delitos de falsificación documental (también cuando se usan TIC como factor determinante).", tag:"CP" },
+  { q: "¿Qué delitos tipifican los Art. 211 y siguientes CP?", a: "Injurias y calumnias, incluyendo las cometidas contra funcionarios públicos, autoridades o agentes a través de TIC.", tag:"CP" },
+  { q: "¿Qué delitos tipifican los Art. 169 y siguientes CP?", a: "Amenazas y coacciones, incluyendo las realizadas a través de medios de comunicación o TIC.", tag:"CP" },
+  { q: "¿Qué delito tipifica el Art. 173.1 CP?", a: "Delitos contra la integridad moral (trato degradante, vejaciones graves), también cometibles a través de TIC.", tag:"CP" },
+  { q: "¿Qué delitos tipifican los Art. 510 y 607.2 CP?", a: "Apología o incitación a la discriminación, el odio y la violencia, o negación / justificación del genocidio (incluido por TIC).", tag:"CP" },
 ];
 
-let currentCard = 0;
+const tagColor = { CP:'#3b82f6', ISO:'#10b981', POL:'#f59e0b', LEY:'#8b5cf6', UE:'#ec4899', INT:'#06b6d4', T:'#64748b' };
+const tagLabel = { CP:'Código Penal', ISO:'Norma ISO', POL:'Policía', LEY:'Legislación', UE:'Directiva UE', INT:'Internacional', T:'Concepto' };
+
+// ── Deck: shuffled indices, no repetition ──────────
+let deck = [];       // shuffled order of card indices
+let deckPos = 0;     // current position in deck
 let cardFlipped = false;
-const seenCards = new Set();
+
+function fisherYates(arr) {
+  const a = [...arr];
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+
+function initDeck() {
+  deck = fisherYates(cards.map((_,i) => i));
+  deckPos = 0;
+  buildDots();
+  renderCard();
+}
 
 function buildDots() {
   const wrap = document.getElementById('fcDots');
-  wrap.innerHTML = cards.map((_,i) => `<div class="fc-dot" id="dot-${i}"></div>`).join('');
+  wrap.innerHTML = deck.map((_,i) => `<div class="fc-dot" id="dot-${i}"></div>`).join('');
+  document.getElementById('fcDone').style.display = 'none';
+  document.getElementById('flipCard').style.display = 'block';
+  document.querySelectorAll('.fc-nav .btn').forEach(b => b.disabled = false);
 }
 
 function renderCard() {
-  const c = cards[currentCard];
-  document.getElementById('flipQ').textContent = c.q;
+  if (deckPos >= deck.length) { showDone(); return; }
+  const c = cards[deck[deckPos]];
+  const col = tagColor[c.tag] || '#64748b';
+  const lbl = tagLabel[c.tag] || c.tag;
+  const qHtml = c.q.replace(/\n/g, '<br>');
+  document.getElementById('flipQ').innerHTML =
+    `<span style="display:inline-block;font-family:var(--mono);font-size:10px;background:${col}22;color:${col};border:1px solid ${col}44;border-radius:12px;padding:2px 8px;margin-bottom:8px;letter-spacing:.05em">${lbl}</span><br>${qHtml}`;
   document.getElementById('flipA').textContent = c.a;
-  document.getElementById('fcCounter').textContent = `Tarjeta ${currentCard+1} / ${cards.length}`;
+  document.getElementById('fcCounter').textContent = `Tarjeta ${deckPos+1} / ${deck.length}`;
+  // mark dot
+  document.querySelectorAll('.fc-dot').forEach((d,i) => {
+    d.classList.toggle('current', i === deckPos);
+    d.classList.toggle('seen', i < deckPos);
+  });
   document.getElementById('flipCard').classList.remove('flipped');
   cardFlipped = false;
 }
 
 function flipCard() {
+  if (deckPos >= deck.length) return;
   cardFlipped = !cardFlipped;
   document.getElementById('flipCard').classList.toggle('flipped', cardFlipped);
-  if (cardFlipped && !seenCards.has(currentCard)) {
-    seenCards.add(currentCard);
-    document.getElementById('dot-' + currentCard).classList.add('seen');
-    addXP(4);
-  }
+  if (cardFlipped) addXP(4);
 }
 
 function nextCard() {
-  currentCard = (currentCard + 1) % cards.length;
-  renderCard();
+  if (deckPos < deck.length) { deckPos++; renderCard(); }
 }
 function prevCard() {
-  currentCard = (currentCard - 1 + cards.length) % cards.length;
-  renderCard();
+  if (deckPos > 0) { deckPos--; renderCard(); }
+}
+function shuffleCards() { initDeck(); }
+
+function showDone() {
+  document.getElementById('flipCard').style.display = 'none';
+  document.getElementById('fcDone').style.display = 'block';
+  document.getElementById('fcCounter').textContent = `✅ Completado — ${deck.length} tarjetas`;
+  document.querySelectorAll('.fc-dot').forEach(d => d.classList.add('seen'));
+  addXP(20);
 }
 
-buildDots();
-renderCard();
+initDeck();
 
 // ── Quiz ─────────────────────────────────────────
 const questions = [
